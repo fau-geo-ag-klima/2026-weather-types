@@ -1,0 +1,51 @@
+---
+title: "Weather types MSLP fields"
+author: "Tim Appelhans"
+format: 
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    code-fold: true
+    lightbox: true
+    embed-resources: false
+editor: source
+---
+
+# Master SOM type overview
+
+The following plot shows the mean sea-level pressure fields for our 12 SOM
+classes. The SOM grid was defined as 4 columns and 3 rows, hence the plots
+below correspond to the SOM grid layout.
+
+These fields were calculated by averaging all available layers for each class 
+over the complete time span from 1961 to 2100.
+
+Note that, for plotting purposes, these fields have been slightly smoothed using
+a focal mean filter with a 3x3 pixel window.
+
+![](../figures/type_overviews/Master_SOM.png)
+
+# Weather type overviews per model
+
+Same as above, but for all the models individually.
+
+```{r images}
+#| results: asis
+#| 
+fls = list.files("../figures/type_overviews", full.names = TRUE)
+idx = grep("Master_SOM", fls)
+fls = fls[-idx]
+
+for (fl in fls) {
+  
+  cat(
+    sprintf(
+      "## %s \n ![](%s){width=1200} \n\n"
+      , gsub("_overview.png", "", basename(fl))
+      , fl
+    )
+  )
+
+}
+```

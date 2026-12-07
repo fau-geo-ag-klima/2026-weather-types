@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.27">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Tim Appelhans">
+
+<title>Model selection</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="model_selection_files/libs/clipboard/clipboard.min.js"></script>
+<script src="model_selection_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="model_selection_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="model_selection_files/libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="model_selection_files/libs/quarto-html/popper.min.js"></script>
+<script src="model_selection_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="model_selection_files/libs/quarto-html/anchor.min.js"></script>
+<link href="model_selection_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="model_selection_files/libs/quarto-html/quarto-syntax-highlighting-ed96de9b727972fe78a7b5d16c58bf87.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="model_selection_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="model_selection_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="model_selection_files/libs/bootstrap/bootstrap-177638181e610ffae596fac69d9c405d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="model_selection_files/libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="model_selection_files/libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="model_selection_files/libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#rationale" id="toc-rationale" class="nav-link active" data-scroll-target="#rationale">Rationale</a></li>
+  <li><a href="#frequency-analysis" id="toc-frequency-analysis" class="nav-link" data-scroll-target="#frequency-analysis">1. Frequency analysis</a>
+  <ul class="collapse">
+  <li><a href="#hellinger-distance" id="toc-hellinger-distance" class="nav-link" data-scroll-target="#hellinger-distance">1.1 Hellinger Distance</a></li>
+  <li><a href="#jensen-shannon-divergence" id="toc-jensen-shannon-divergence" class="nav-link" data-scroll-target="#jensen-shannon-divergence">1.2 Jensen-Shannon Divergence</a></li>
+  <li><a href="#overlap" id="toc-overlap" class="nav-link" data-scroll-target="#overlap">1.3 Overlap</a></li>
+  <li><a href="#tables-frequency-analysis" id="toc-tables-frequency-analysis" class="nav-link" data-scroll-target="#tables-frequency-analysis">1.4 Tables frequency analysis</a>
+  <ul class="collapse">
+  <li><a href="#overall-scenario-1961---2100" id="toc-overall-scenario-1961---2100" class="nav-link" data-scroll-target="#overall-scenario-1961---2100">1.4.1 Overall scenario (1961 - 2100)</a></li>
+  <li><a href="#historic-scenario-1961---2014" id="toc-historic-scenario-1961---2014" class="nav-link" data-scroll-target="#historic-scenario-1961---2014">1.4.2 Historic scenario (1961 - 2014)</a></li>
+  </ul></li>
+  <li><a href="#plots-frequency-analysis" id="toc-plots-frequency-analysis" class="nav-link" data-scroll-target="#plots-frequency-analysis">1.5 Plots frequency analysis</a></li>
+  </ul></li>
+  <li><a href="#spatial-analysis" id="toc-spatial-analysis" class="nav-link" data-scroll-target="#spatial-analysis">2. Spatial analysis</a>
+  <ul class="collapse">
+  <li><a href="#ssim" id="toc-ssim" class="nav-link" data-scroll-target="#ssim">2.1 SSIM</a></li>
+  <li><a href="#s1-score" id="toc-s1-score" class="nav-link" data-scroll-target="#s1-score">2.2 S1 Score</a></li>
+  <li><a href="#table-spatial-analysis" id="toc-table-spatial-analysis" class="nav-link" data-scroll-target="#table-spatial-analysis">2.3 Table spatial analysis</a></li>
+  </ul></li>
+  <li><a href="#final-model-selection" id="toc-final-model-selection" class="nav-link" data-scroll-target="#final-model-selection">3. Final model selection</a>
+  <ul class="collapse">
+  <li><a href="#individual-model-selection" id="toc-individual-model-selection" class="nav-link" data-scroll-target="#individual-model-selection">3.1 Individual model selection</a></li>
+  <li><a href="#overall-model-selection" id="toc-overall-model-selection" class="nav-link" data-scroll-target="#overall-model-selection">3.2 Overall model selection</a></li>
+  <li><a href="#final-model-overview" id="toc-final-model-overview" class="nav-link" data-scroll-target="#final-model-overview">3.3 Final model overview</a></li>
+  </ul></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Model selection</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Tim Appelhans </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="rationale" class="level1">
+<h1>Rationale</h1>
+<p>In order to evaluate which models we want to select for further analysis and downscaling, we compare the individual model weather types to the types of the master SOM. We do this in two ways:</p>
+<ol type="1">
+<li>class frequency based statistics</li>
+<li>spatial statistics of the actual pressure fields</li>
+</ol>
+<p>In the following, Sections 1 and 2 outline these statistical approaches in more detail before we highlight final model selection in Section 3.</p>
+</section>
+<section id="frequency-analysis" class="level1">
+<h1>1. Frequency analysis</h1>
+<p>The aim of the frequency based statistics is to see how well individual models agree with the class distribution of the master SOM. For this, we calculate 3 statistics:</p>
+<ol type="1">
+<li>Hellinger distance <span class="citation" data-cites="hellinger1909">(<a href="#ref-hellinger1909" role="doc-biblioref">Hellinger 1909</a>)</span></li>
+<li>Jensen-Shannon Divergence</li>
+<li>Overlap</li>
+</ol>
+<p>The following sections will describe these in more detail and highlight some findings.</p>
+<section id="hellinger-distance" class="level2">
+<h2 class="anchored" data-anchor-id="hellinger-distance">1.1 Hellinger Distance</h2>
+<p>The Hellinger Distance, see e.g. <a href="https://en.wikipedia.org/wiki/Hellinger_distance">Wikipedia</a> or <a href="https://distancia.readthedocs.io/en/latest/Hellinger.html">here</a> for a quick introduction, is used to determine the dissimilarity between the class frequencies of each model and the overall frequency distribution of the master SOM.</p>
+<p>The (R) code used is</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>hd <span class="ot">=</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((<span class="fu">sqrt</span>(p) <span class="sc">-</span> <span class="fu">sqrt</span>(q))<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>where <code>p</code> and <code>q</code> denote the relative frequencies of the master SOM and the selected model, respectively.</p>
+<p>It ranges from 0 to 1, with 0 denoting complete similarity and 1 indicating that the distributions are completely disjoint.</p>
+</section>
+<section id="jensen-shannon-divergence" class="level2">
+<h2 class="anchored" data-anchor-id="jensen-shannon-divergence">1.2 Jensen-Shannon Divergence</h2>
+<p>Jensen-Shannon Divergence is also a measure of dissimilarity between two probability distributions. Like the Hellinger Distance it is bounded by 0 and 1 with 0 denoting complete similarity.</p>
+<p>See <a href="https://en.wikipedia.org/wiki/Jensen%E2%80%93Shannon_divergence">Wikipedia</a> for details.</p>
+<p>The (R) code used is</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>kl <span class="ot">=</span> <span class="cf">function</span>(a, b) <span class="fu">sum</span>(<span class="fu">ifelse</span>(a <span class="sc">&gt;</span> <span class="dv">0</span>, a <span class="sc">*</span> <span class="fu">log2</span>(a <span class="sc">/</span> b), <span class="dv">0</span>))</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">=</span> (p <span class="sc">+</span> q) <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>jsd <span class="ot">=</span> (<span class="fu">kl</span>(p, m) <span class="sc">+</span> <span class="fu">kl</span>(q, m)) <span class="sc">/</span> <span class="dv">2</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>where <code>p</code> and <code>q</code>, again, denote the relative frequencies of the master SOM and the selected model, respectively.</p>
+</section>
+<section id="overlap" class="level2">
+<h2 class="anchored" data-anchor-id="overlap">1.3 Overlap</h2>
+<p>The final measure we use is overlap, the percentage of cases classified identically. Hence, 1 denotes complete similarity.</p>
+<p>The (R) code used is</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>overlap <span class="ot">=</span> <span class="fu">sum</span>(<span class="fu">pmin</span>(p, q))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>p</code> and <code>q</code>, see above.</p>
+</section>
+<section id="tables-frequency-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="tables-frequency-analysis">1.4 Tables frequency analysis</h2>
+<p>We calculate the above statistics for 2 scenarios (for now).</p>
+<ol type="1">
+<li>the overall time period from 1961 - 2100 (using the master SOM as reference)</li>
+<li>the historic time period from 1961 - 2014 (using ERA5 as reference)</li>
+</ol>
+<section id="overall-scenario-1961---2100" class="level3">
+<h3 class="anchored" data-anchor-id="overall-scenario-1961---2100">1.4.1 Overall scenario (1961 - 2100)</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>freq_all <span class="ot">=</span> <span class="fu">read.csv</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"../data/type_frequencies/all/frequency_stats_all.csv"</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(hellinger)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(freq_all)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-frq-stats-overall" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-frq-stats-overall-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Frequency statistics for overall scenario (ordered by <code>Hellinger Distance</code>)
+</figcaption>
+<div aria-describedby="tbl-frq-stats-overall-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">master</th>
+<th style="text-align: left;">target</th>
+<th style="text-align: right;">hellinger</th>
+<th style="text-align: right;">jsd</th>
+<th style="text-align: right;">overlap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">HadGEM3-GC31-LL</td>
+<td style="text-align: right;">0.0667565</td>
+<td style="text-align: right;">0.0064186</td>
+<td style="text-align: right;">0.9201683</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">CanESM5</td>
+<td style="text-align: right;">0.0722016</td>
+<td style="text-align: right;">0.0075030</td>
+<td style="text-align: right;">0.9192116</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">UKESM1-0-LL</td>
+<td style="text-align: right;">0.0733093</td>
+<td style="text-align: right;">0.0077378</td>
+<td style="text-align: right;">0.9140235</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">ACCESS-CM2</td>
+<td style="text-align: right;">0.0794291</td>
+<td style="text-align: right;">0.0090713</td>
+<td style="text-align: right;">0.9086514</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">BCC-CSM2-MR</td>
+<td style="text-align: right;">0.0811604</td>
+<td style="text-align: right;">0.0094811</td>
+<td style="text-align: right;">0.9027727</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">IPSL-CM6A-LR</td>
+<td style="text-align: right;">0.0895299</td>
+<td style="text-align: right;">0.0115313</td>
+<td style="text-align: right;">0.8939845</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">MPI-ESM1-2-HR</td>
+<td style="text-align: right;">0.0945723</td>
+<td style="text-align: right;">0.0127883</td>
+<td style="text-align: right;">0.9042870</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">GFDL-CM4</td>
+<td style="text-align: right;">0.1053047</td>
+<td style="text-align: right;">0.0159297</td>
+<td style="text-align: right;">0.8783747</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">ERA5</td>
+<td style="text-align: right;">0.1167534</td>
+<td style="text-align: right;">0.0195006</td>
+<td style="text-align: right;">0.8724956</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">TaiESM1</td>
+<td style="text-align: right;">0.1191939</td>
+<td style="text-align: right;">0.0203997</td>
+<td style="text-align: right;">0.8608127</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">MRI-ESM2-0</td>
+<td style="text-align: right;">0.1281355</td>
+<td style="text-align: right;">0.0233840</td>
+<td style="text-align: right;">0.8636337</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">AWI-ESM-1-REcoM</td>
+<td style="text-align: right;">0.1339972</td>
+<td style="text-align: right;">0.0257209</td>
+<td style="text-align: right;">0.8432681</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">MPI-ESM1-2-LR</td>
+<td style="text-align: right;">0.1353730</td>
+<td style="text-align: right;">0.0260810</td>
+<td style="text-align: right;">0.8553798</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">NorESM2-MM</td>
+<td style="text-align: right;">0.1968199</td>
+<td style="text-align: right;">0.0552106</td>
+<td style="text-align: right;">0.7527562</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">KACE-1-0-G</td>
+<td style="text-align: right;">0.2188832</td>
+<td style="text-align: right;">0.0681749</td>
+<td style="text-align: right;">0.7284210</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: left;">MIROC6</td>
+<td style="text-align: right;">0.2237134</td>
+<td style="text-align: right;">0.0711669</td>
+<td style="text-align: right;">0.7355285</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section id="historic-scenario-1961---2014" class="level3">
+<h3 class="anchored" data-anchor-id="historic-scenario-1961---2014">1.4.2 Historic scenario (1961 - 2014)</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>freq_hist <span class="ot">=</span> <span class="fu">read.csv</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"../data/type_frequencies/historic/frequency_stats_historic.csv"</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(hellinger)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(freq_hist)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-frq-stats-historic" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-frq-stats-historic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Frequency statistics for historic scenario (ordered by <code>Hellinger Distance</code>)
+</figcaption>
+<div aria-describedby="tbl-frq-stats-historic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">master</th>
+<th style="text-align: left;">target</th>
+<th style="text-align: right;">hellinger</th>
+<th style="text-align: right;">jsd</th>
+<th style="text-align: right;">overlap</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">ERA5</td>
+<td style="text-align: right;">0.0125598</td>
+<td style="text-align: right;">0.0002276</td>
+<td style="text-align: right;">0.9869378</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">BCC-CSM2-MR</td>
+<td style="text-align: right;">0.0378943</td>
+<td style="text-align: right;">0.0020703</td>
+<td style="text-align: right;">0.9541732</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">GFDL-CM4</td>
+<td style="text-align: right;">0.0652456</td>
+<td style="text-align: right;">0.0061299</td>
+<td style="text-align: right;">0.9336982</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">AWI-ESM-1-REcoM</td>
+<td style="text-align: right;">0.0679730</td>
+<td style="text-align: right;">0.0066510</td>
+<td style="text-align: right;">0.9217866</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">MRI-ESM2-0</td>
+<td style="text-align: right;">0.0682643</td>
+<td style="text-align: right;">0.0067027</td>
+<td style="text-align: right;">0.9358574</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">MPI-ESM1-2-HR</td>
+<td style="text-align: right;">0.0683469</td>
+<td style="text-align: right;">0.0067256</td>
+<td style="text-align: right;">0.9195834</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">MPI-ESM1-2-LR</td>
+<td style="text-align: right;">0.0778047</td>
+<td style="text-align: right;">0.0087197</td>
+<td style="text-align: right;">0.9030778</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">HadGEM3-GC31-LL</td>
+<td style="text-align: right;">0.1100233</td>
+<td style="text-align: right;">0.0173770</td>
+<td style="text-align: right;">0.8669915</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">UKESM1-0-LL</td>
+<td style="text-align: right;">0.1260128</td>
+<td style="text-align: right;">0.0227889</td>
+<td style="text-align: right;">0.8492961</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">CanESM5</td>
+<td style="text-align: right;">0.1356564</td>
+<td style="text-align: right;">0.0264139</td>
+<td style="text-align: right;">0.8299956</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">IPSL-CM6A-LR</td>
+<td style="text-align: right;">0.1422493</td>
+<td style="text-align: right;">0.0290235</td>
+<td style="text-align: right;">0.8197083</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">ACCESS-CM2</td>
+<td style="text-align: right;">0.1481145</td>
+<td style="text-align: right;">0.0314360</td>
+<td style="text-align: right;">0.8194904</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">NorESM2-MM</td>
+<td style="text-align: right;">0.1781148</td>
+<td style="text-align: right;">0.0452666</td>
+<td style="text-align: right;">0.7867152</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">TaiESM1</td>
+<td style="text-align: right;">0.1881985</td>
+<td style="text-align: right;">0.0503295</td>
+<td style="text-align: right;">0.7875002</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">KACE-1-0-G</td>
+<td style="text-align: right;">0.2396115</td>
+<td style="text-align: right;">0.0809149</td>
+<td style="text-align: right;">0.7164230</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ERA SOM</td>
+<td style="text-align: left;">MIROC6</td>
+<td style="text-align: right;">0.2735279</td>
+<td style="text-align: right;">0.1049332</td>
+<td style="text-align: right;">0.6729525</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+</section>
+<section id="plots-frequency-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="plots-frequency-analysis">1.5 Plots frequency analysis</h2>
+<p>To get a better understanding of the type frequencies for our models, we provide some plots for the overall scenario comparing the master SOM class distributions (light grey bars) with the individual model class distributions (red bars). The relevant statistics are shown at the top-left of each plot.</p>
+<p><strong>NOTE:</strong> These are ordered to match the ordering of <a href="#tbl-frq-stats-overall" class="quarto-xref">Table&nbsp;1</a>, i.e. by Hellinger Distance. Also, bars extending beyond a frequency of 0.2 are to be interpreted as &gt; 0.2, as the y-axis is cut here for visual friendliness.</p>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fls <span class="ot">=</span> <span class="fu">list.files</span>(<span class="st">"../figures/type_frequencies"</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>all_idx <span class="ot">=</span> <span class="fu">grep</span>(<span class="st">"_all_"</span>, fls)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>fls <span class="ot">=</span> fls[all_idx]</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>mods <span class="ot">=</span> <span class="fu">gsub</span>(<span class="st">"_all_type_frequencies.png"</span>, <span class="st">""</span>, <span class="fu">basename</span>(fls))</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>ord_id <span class="ot">=</span> <span class="fu">match</span>(freq_all<span class="sc">$</span>target, mods)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>fls <span class="ot">=</span> fls[ord_id]</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (fl <span class="cf">in</span> fls) {</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>      <span class="st">"#### %s </span><span class="sc">\n</span><span class="st"> ![](%s){width=800} </span><span class="sc">\n\n</span><span class="st">"</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>      , <span class="fu">gsub</span>(<span class="st">"_all_type_frequencies.png"</span>, <span class="st">""</span>, <span class="fu">basename</span>(fl))</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>      , fl</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<section id="hadgem3-gc31-ll" class="level4">
+<h4 class="anchored" data-anchor-id="hadgem3-gc31-ll">HadGEM3-GC31-LL</h4>
+<p><a href="../figures/type_frequencies/HadGEM3-GC31-LL_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="../figures/type_frequencies/HadGEM3-GC31-LL_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="canesm5" class="level4">
+<h4 class="anchored" data-anchor-id="canesm5">CanESM5</h4>
+<p><a href="../figures/type_frequencies/CanESM5_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="../figures/type_frequencies/CanESM5_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="ukesm1-0-ll" class="level4">
+<h4 class="anchored" data-anchor-id="ukesm1-0-ll">UKESM1-0-LL</h4>
+<p><a href="../figures/type_frequencies/UKESM1-0-LL_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="../figures/type_frequencies/UKESM1-0-LL_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="access-cm2" class="level4">
+<h4 class="anchored" data-anchor-id="access-cm2">ACCESS-CM2</h4>
+<p><a href="../figures/type_frequencies/ACCESS-CM2_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img src="../figures/type_frequencies/ACCESS-CM2_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="bcc-csm2-mr" class="level4">
+<h4 class="anchored" data-anchor-id="bcc-csm2-mr">BCC-CSM2-MR</h4>
+<p><a href="../figures/type_frequencies/BCC-CSM2-MR_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5"><img src="../figures/type_frequencies/BCC-CSM2-MR_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="ipsl-cm6a-lr" class="level4">
+<h4 class="anchored" data-anchor-id="ipsl-cm6a-lr">IPSL-CM6A-LR</h4>
+<p><a href="../figures/type_frequencies/IPSL-CM6A-LR_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6"><img src="../figures/type_frequencies/IPSL-CM6A-LR_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="mpi-esm1-2-hr" class="level4">
+<h4 class="anchored" data-anchor-id="mpi-esm1-2-hr">MPI-ESM1-2-HR</h4>
+<p><a href="../figures/type_frequencies/MPI-ESM1-2-HR_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7"><img src="../figures/type_frequencies/MPI-ESM1-2-HR_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="gfdl-cm4" class="level4">
+<h4 class="anchored" data-anchor-id="gfdl-cm4">GFDL-CM4</h4>
+<p><a href="../figures/type_frequencies/GFDL-CM4_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8"><img src="../figures/type_frequencies/GFDL-CM4_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="era5" class="level4">
+<h4 class="anchored" data-anchor-id="era5">ERA5</h4>
+<p><a href="../figures/type_frequencies/ERA5_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9"><img src="../figures/type_frequencies/ERA5_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="taiesm1" class="level4">
+<h4 class="anchored" data-anchor-id="taiesm1">TaiESM1</h4>
+<p><a href="../figures/type_frequencies/TaiESM1_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10"><img src="../figures/type_frequencies/TaiESM1_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="mri-esm2-0" class="level4">
+<h4 class="anchored" data-anchor-id="mri-esm2-0">MRI-ESM2-0</h4>
+<p><a href="../figures/type_frequencies/MRI-ESM2-0_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11"><img src="../figures/type_frequencies/MRI-ESM2-0_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="awi-esm-1-recom" class="level4">
+<h4 class="anchored" data-anchor-id="awi-esm-1-recom">AWI-ESM-1-REcoM</h4>
+<p><a href="../figures/type_frequencies/AWI-ESM-1-REcoM_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-12"><img src="../figures/type_frequencies/AWI-ESM-1-REcoM_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="mpi-esm1-2-lr" class="level4">
+<h4 class="anchored" data-anchor-id="mpi-esm1-2-lr">MPI-ESM1-2-LR</h4>
+<p><a href="../figures/type_frequencies/MPI-ESM1-2-LR_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-13"><img src="../figures/type_frequencies/MPI-ESM1-2-LR_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="noresm2-mm" class="level4">
+<h4 class="anchored" data-anchor-id="noresm2-mm">NorESM2-MM</h4>
+<p><a href="../figures/type_frequencies/NorESM2-MM_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-14"><img src="../figures/type_frequencies/NorESM2-MM_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="kace-1-0-g" class="level4">
+<h4 class="anchored" data-anchor-id="kace-1-0-g">KACE-1-0-G</h4>
+<p><a href="../figures/type_frequencies/KACE-1-0-G_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-15"><img src="../figures/type_frequencies/KACE-1-0-G_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="miroc6" class="level4">
+<h4 class="anchored" data-anchor-id="miroc6">MIROC6</h4>
+<p><a href="../figures/type_frequencies/MIROC6_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-16"><img src="../figures/type_frequencies/MIROC6_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+</section>
+</section>
+<section id="spatial-analysis" class="level1">
+<h1>2. Spatial analysis</h1>
+<p>The spatial statistics of the actual pressure fields are calculated to see how well individual models agree with the master SOM in terms of the pressure fields. Here, we calculate two statistics (deemed best in <span class="citation" data-cites="sato_statistical_2021">(<a href="#ref-sato_statistical_2021" role="doc-biblioref">Sato and Kusaka 2021</a>)</span>):</p>
+<ol type="1">
+<li>Structural Similarity Index Measure (SSIM) <span class="citation" data-cites="wang2004">(<a href="#ref-wang2004" role="doc-biblioref">Wang et al. 2004</a>)</span></li>
+<li>S1 Score <span class="citation" data-cites="teweles1954">(<a href="#ref-teweles1954" role="doc-biblioref">Teweles and Wobus 1954</a>)</span></li>
+</ol>
+<p>The following sections will describe these in more detail and highlight some findings.</p>
+<section id="ssim" class="level2">
+<h2 class="anchored" data-anchor-id="ssim">2.1 SSIM</h2>
+<p>Taken from <a href="https://link.springer.com/article/10.2151/jmsj.2021-047"><span class="citation" data-cites="sato_statistical_2021">Sato and Kusaka (<span>2021</span>)</span>, p.996</a>:</p>
+<blockquote class="blockquote">
+<p>SSIM was originally proposed by Wang et al.&nbsp;(2004), and it uses brightness difference l (A, B), contrast difference c (A, B), and structure difference s (A, B). These values are determined for a partial area of the image. The similarity of the entire image is obtained by averaging the results for the entire evaluation area. It has a value of −1 ≤ SSIM ≤ 1; the closer it is to 1, the higher the similarity.</p>
+</blockquote>
+<p>We calculate it on a 5x5 pixel window using <a href="https://cran.r-universe.dev/SSIMmap/doc/manual.html#ssim_raster"><code>SSIMmap::ssim_raster()</code></a> for each weather type of each model using the master SOM types as reference maps.</p>
+</section>
+<section id="s1-score" class="level2">
+<h2 class="anchored" data-anchor-id="s1-score">2.2 S1 Score</h2>
+<p>S1 Score quantifies the similarity between two geopotential height or pressure maps by comparing their spatial gradients.<br>
+From <a href="https://link.springer.com/article/10.2151/jmsj.2021-047"><span class="citation" data-cites="sato_statistical_2021">Sato and Kusaka (<span>2021</span>)</span>, p.996</a>:</p>
+<blockquote class="blockquote">
+<p>S1 was originally proposed by Teweles and Wobus (1954), and it is often used to verify the predicted value of SLP or the geopotential height of numerical model outputs. This is because it considers the horizontal gradients (Eq. 4). S1 takes a value of 0 and more; the smaller the value, the greater the similarity between the two states.</p>
+</blockquote>
+<p>The calculation was done using <a href="https://ericgillelandcsu.r-universe.dev/SpatialVx/doc/manual.html#S1"><code>SpatialVx::S1()</code>.</a></p>
+</section>
+<section id="table-spatial-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="table-spatial-analysis">2.3 Table spatial analysis</h2>
+<p>The results of these calculations for each weather type are then averaged to get the overall model performance. The results are given in the table below:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>spat_all <span class="ot">=</span> <span class="fu">read.csv</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"../data/type_spatial_stats/all/spatial_stats_all.csv"</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span> </span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(target) <span class="sc">|&gt;</span> </span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"ssim_mean"</span> <span class="ot">=</span> <span class="fu">mean</span>(ssim)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    , <span class="st">"ssim_sd"</span> <span class="ot">=</span> <span class="fu">sd</span>(ssim)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    , <span class="st">"s1_mean"</span> <span class="ot">=</span> <span class="fu">mean</span>(s1)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    , <span class="st">"s1_sd"</span> <span class="ot">=</span> <span class="fu">sd</span>(s1)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(s1_mean)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(spat_all)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-spat-stats-overall" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-spat-stats-overall-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Spatial statistics for overall scenario (ordered by <code>s1_mean</code>)
+</figcaption>
+<div aria-describedby="tbl-spat-stats-overall-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">target</th>
+<th style="text-align: right;">ssim_mean</th>
+<th style="text-align: right;">ssim_sd</th>
+<th style="text-align: right;">s1_mean</th>
+<th style="text-align: right;">s1_sd</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">UKESM1-0-LL</td>
+<td style="text-align: right;">0.9642216</td>
+<td style="text-align: right;">0.0087484</td>
+<td style="text-align: right;">0.2276002</td>
+<td style="text-align: right;">0.0244344</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">HadGEM3-GC31-LL</td>
+<td style="text-align: right;">0.9658329</td>
+<td style="text-align: right;">0.0091470</td>
+<td style="text-align: right;">0.2398374</td>
+<td style="text-align: right;">0.0201390</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CanESM5</td>
+<td style="text-align: right;">0.9592830</td>
+<td style="text-align: right;">0.0071121</td>
+<td style="text-align: right;">0.2469925</td>
+<td style="text-align: right;">0.0138865</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MRI-ESM2-0</td>
+<td style="text-align: right;">0.9570605</td>
+<td style="text-align: right;">0.0175662</td>
+<td style="text-align: right;">0.2591635</td>
+<td style="text-align: right;">0.0409061</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MPI-ESM1-2-LR</td>
+<td style="text-align: right;">0.9627994</td>
+<td style="text-align: right;">0.0107813</td>
+<td style="text-align: right;">0.2725871</td>
+<td style="text-align: right;">0.0279110</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">IPSL-CM6A-LR</td>
+<td style="text-align: right;">0.9546986</td>
+<td style="text-align: right;">0.0152192</td>
+<td style="text-align: right;">0.2764376</td>
+<td style="text-align: right;">0.0270540</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ACCESS-CM2</td>
+<td style="text-align: right;">0.9730305</td>
+<td style="text-align: right;">0.0064207</td>
+<td style="text-align: right;">0.2824146</td>
+<td style="text-align: right;">0.0217022</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">GFDL-CM4</td>
+<td style="text-align: right;">0.9371254</td>
+<td style="text-align: right;">0.0133621</td>
+<td style="text-align: right;">0.2857960</td>
+<td style="text-align: right;">0.0177015</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BCC-CSM2-MR</td>
+<td style="text-align: right;">0.9426385</td>
+<td style="text-align: right;">0.0251707</td>
+<td style="text-align: right;">0.2878530</td>
+<td style="text-align: right;">0.0297676</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MPI-ESM1-2-HR</td>
+<td style="text-align: right;">0.9607347</td>
+<td style="text-align: right;">0.0093954</td>
+<td style="text-align: right;">0.2956849</td>
+<td style="text-align: right;">0.0216752</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">NorESM2-MM</td>
+<td style="text-align: right;">0.9612571</td>
+<td style="text-align: right;">0.0136029</td>
+<td style="text-align: right;">0.2958564</td>
+<td style="text-align: right;">0.0332224</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ERA5</td>
+<td style="text-align: right;">0.9388271</td>
+<td style="text-align: right;">0.0134608</td>
+<td style="text-align: right;">0.3073304</td>
+<td style="text-align: right;">0.0285855</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">TaiESM1</td>
+<td style="text-align: right;">0.9605452</td>
+<td style="text-align: right;">0.0046258</td>
+<td style="text-align: right;">0.3164864</td>
+<td style="text-align: right;">0.0237017</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AWI-ESM-1-REcoM</td>
+<td style="text-align: right;">0.9471737</td>
+<td style="text-align: right;">0.0124707</td>
+<td style="text-align: right;">0.3205562</td>
+<td style="text-align: right;">0.0245383</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">KACE-1-0-G</td>
+<td style="text-align: right;">0.9392052</td>
+<td style="text-align: right;">0.0144993</td>
+<td style="text-align: right;">0.3287978</td>
+<td style="text-align: right;">0.0366148</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MIROC6</td>
+<td style="text-align: right;">0.9441345</td>
+<td style="text-align: right;">0.0104771</td>
+<td style="text-align: right;">0.4565593</td>
+<td style="text-align: right;">0.0283725</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+</section>
+<section id="final-model-selection" class="level1">
+<h1>3. Final model selection</h1>
+<p>In order to combine the two approaches (frequency and spatial similarity), we simply take the best 50% of each and select the intersection, i.e.&nbsp;those models that perform “well” in both measures.</p>
+<section id="individual-model-selection" class="level3">
+<h3 class="anchored" data-anchor-id="individual-model-selection">3.1 Individual model selection</h3>
+<p>Here is an overview of the top performing models for each statistic (sorted alphabetically):</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Hellinger Distance</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Jensen-Shannon Divergence</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Overlap</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-4" role="tab" aria-controls="tabset-1-4" aria-selected="false" href="">SSIM</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-5-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-5" role="tab" aria-controls="tabset-1-5" aria-selected="false" href="">S1 Score</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>freq_sort_hellinger <span class="ot">=</span> freq_all <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">arrange</span>(hellinger)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>hellinger_top50 <span class="ot">=</span> freq_sort_hellinger[[<span class="st">"target"</span>]][<span class="dv">1</span><span class="sc">:</span>(<span class="fu">nrow</span>(freq_sort_hellinger) <span class="sc">/</span> <span class="dv">2</span>)]</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sort</span>(hellinger_top50)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "ACCESS-CM2"      "BCC-CSM2-MR"     "CanESM5"         "GFDL-CM4"       
+[5] "HadGEM3-GC31-LL" "IPSL-CM6A-LR"    "MPI-ESM1-2-HR"   "UKESM1-0-LL"    </code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>freq_sort_jsd <span class="ot">=</span> freq_all <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">arrange</span>(jsd)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>jsd_top50 <span class="ot">=</span> freq_sort_jsd[[<span class="st">"target"</span>]][<span class="dv">1</span><span class="sc">:</span>(<span class="fu">nrow</span>(freq_sort_jsd) <span class="sc">/</span> <span class="dv">2</span>)]</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sort</span>(jsd_top50)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "ACCESS-CM2"      "BCC-CSM2-MR"     "CanESM5"         "GFDL-CM4"       
+[5] "HadGEM3-GC31-LL" "IPSL-CM6A-LR"    "MPI-ESM1-2-HR"   "UKESM1-0-LL"    </code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>freq_sort_overlap <span class="ot">=</span> freq_all <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">arrange</span>(dplyr<span class="sc">::</span><span class="fu">desc</span>(overlap))</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>overlap_top50 <span class="ot">=</span> freq_sort_overlap[[<span class="st">"target"</span>]][<span class="dv">1</span><span class="sc">:</span>(<span class="fu">nrow</span>(freq_sort_overlap) <span class="sc">/</span> <span class="dv">2</span>)]</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sort</span>(overlap_top50)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "ACCESS-CM2"      "BCC-CSM2-MR"     "CanESM5"         "GFDL-CM4"       
+[5] "HadGEM3-GC31-LL" "IPSL-CM6A-LR"    "MPI-ESM1-2-HR"   "UKESM1-0-LL"    </code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-1-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-4-tab">
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>spat_sort_ssim <span class="ot">=</span> spat_all <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">arrange</span>(dplyr<span class="sc">::</span><span class="fu">desc</span>(ssim_mean))</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>ssim_top50 <span class="ot">=</span> spat_sort_ssim[[<span class="st">"target"</span>]][<span class="dv">1</span><span class="sc">:</span>(<span class="fu">nrow</span>(spat_sort_ssim) <span class="sc">/</span> <span class="dv">2</span>)]</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sort</span>(ssim_top50)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "ACCESS-CM2"      "CanESM5"         "HadGEM3-GC31-LL" "MPI-ESM1-2-HR"  
+[5] "MPI-ESM1-2-LR"   "NorESM2-MM"      "TaiESM1"         "UKESM1-0-LL"    </code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-1-5" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-5-tab">
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>spat_sort_s1 <span class="ot">=</span> spat_all <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">arrange</span>(s1_mean)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>s1_top50 <span class="ot">=</span> spat_sort_s1[[<span class="st">"target"</span>]][<span class="dv">1</span><span class="sc">:</span>(<span class="fu">nrow</span>(spat_sort_s1) <span class="sc">/</span> <span class="dv">2</span>)]</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sort</span>(s1_top50)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "ACCESS-CM2"      "CanESM5"         "GFDL-CM4"        "HadGEM3-GC31-LL"
+[5] "IPSL-CM6A-LR"    "MPI-ESM1-2-LR"   "MRI-ESM2-0"      "UKESM1-0-LL"    </code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="overall-model-selection" class="level3">
+<h3 class="anchored" data-anchor-id="overall-model-selection">3.2 Overall model selection</h3>
+<p>Finally, the overall intersection of all those top models is:</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">Final set of models</a></li></ul>
+<div class="tab-content">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>top50 <span class="ot">=</span> <span class="fu">Reduce</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  intersect</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  , <span class="fu">list</span>(</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    hellinger_top50</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    , jsd_top50</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    , overlap_top50</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    , ssim_top50</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    , s1_top50</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="fu">sort</span>(top50)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "ACCESS-CM2"      "CanESM5"         "HadGEM3-GC31-LL" "UKESM1-0-LL"    </code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>We calculate the intersection set between models selected by all calculated statistics, i.e.</p>
+<ul>
+<li>Hellinger Distance</li>
+<li>Jensen-Shannon Divergence</li>
+<li>Overlap</li>
+<li>SSIM</li>
+<li>S1 Score</li>
+</ul>
+<p>We can do this also only for selected statistics in any combination…</p>
+<p><strong>This is one of the choices we need to make that is rather arbitrary in nature!</strong></p>
+</div>
+</div>
+</section>
+<section id="final-model-overview" class="level2">
+<h2 class="anchored" data-anchor-id="final-model-overview">3.3 Final model overview</h2>
+<p>This then specifies the models selected by our approach. The final table of these models looks as follows:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>freq_tab_top50 <span class="ot">=</span> freq_all[freq_all<span class="sc">$</span>target <span class="sc">%in%</span> top50, ]</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>spat_tab_top50 <span class="ot">=</span> spat_all[spat_all<span class="sc">$</span>target <span class="sc">%in%</span> top50, ]</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>final_top50 <span class="ot">=</span> <span class="fu">merge</span>(freq_tab_top50, spat_tab_top50, <span class="at">by =</span> <span class="st">"target"</span>)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>final_top50 <span class="ot">=</span> <span class="fu">data.frame</span>(</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lapply</span>(</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    final_top50</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    , \(x) {</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="fu">is.numeric</span>(x)) {</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>        <span class="fu">round</span>(x, <span class="dv">3</span>)</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>      } <span class="cf">else</span> {</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>        x</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(s1_mean)</span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(final_top50)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-mod-select" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mod-select-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Final selected models (ordered by <code>s1_mean</code>)
+</figcaption>
+<div aria-describedby="tbl-mod-select-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 13%">
+<col style="width: 12%">
+<col style="width: 7%">
+<col style="width: 9%">
+<col style="width: 12%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 7%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">target</th>
+<th style="text-align: left;">master</th>
+<th style="text-align: right;">hellinger</th>
+<th style="text-align: right;">jsd</th>
+<th style="text-align: right;">overlap</th>
+<th style="text-align: right;">ssim_mean</th>
+<th style="text-align: right;">ssim_sd</th>
+<th style="text-align: right;">s1_mean</th>
+<th style="text-align: right;">s1_sd</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">UKESM1-0-LL</td>
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: right;">0.073</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.914</td>
+<td style="text-align: right;">0.964</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.228</td>
+<td style="text-align: right;">0.024</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">HadGEM3-GC31-LL</td>
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: right;">0.067</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.920</td>
+<td style="text-align: right;">0.966</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.240</td>
+<td style="text-align: right;">0.020</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CanESM5</td>
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: right;">0.072</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.919</td>
+<td style="text-align: right;">0.959</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.247</td>
+<td style="text-align: right;">0.014</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ACCESS-CM2</td>
+<td style="text-align: left;">Master SOM</td>
+<td style="text-align: right;">0.079</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.909</td>
+<td style="text-align: right;">0.973</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.282</td>
+<td style="text-align: right;">0.022</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>And here are the corresponding type frequencies for the final model set</p>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (top <span class="cf">in</span> top50) {</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  idx <span class="ot">=</span> <span class="fu">grep</span>(top, fls)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  fl <span class="ot">=</span> fls[idx]</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>      <span class="st">"#### %s </span><span class="sc">\n</span><span class="st"> ![](%s){width=800} </span><span class="sc">\n\n</span><span class="st">"</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>      , <span class="fu">gsub</span>(<span class="st">"_all_type_frequencies.png"</span>, <span class="st">""</span>, <span class="fu">basename</span>(fl))</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>      , fl</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<section id="hadgem3-gc31-ll-1" class="level4">
+<h4 class="anchored" data-anchor-id="hadgem3-gc31-ll-1">HadGEM3-GC31-LL</h4>
+<p><a href="../figures/type_frequencies/HadGEM3-GC31-LL_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-17"><img src="../figures/type_frequencies/HadGEM3-GC31-LL_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="canesm5-1" class="level4">
+<h4 class="anchored" data-anchor-id="canesm5-1">CanESM5</h4>
+<p><a href="../figures/type_frequencies/CanESM5_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-18"><img src="../figures/type_frequencies/CanESM5_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="ukesm1-0-ll-1" class="level4">
+<h4 class="anchored" data-anchor-id="ukesm1-0-ll-1">UKESM1-0-LL</h4>
+<p><a href="../figures/type_frequencies/UKESM1-0-LL_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-19"><img src="../figures/type_frequencies/UKESM1-0-LL_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+</section>
+<section id="access-cm2-1" class="level4">
+<h4 class="anchored" data-anchor-id="access-cm2-1">ACCESS-CM2</h4>
+<p><a href="../figures/type_frequencies/ACCESS-CM2_all_type_frequencies.png" class="lightbox" data-gallery="quarto-lightbox-gallery-20"><img src="../figures/type_frequencies/ACCESS-CM2_all_type_frequencies.png" class="img-fluid" width="800"></a></p>
+
+</section>
+</section>
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-hellinger1909" class="csl-entry" role="listitem">
+Hellinger, Ernst. 1909. <span>“Neue Begründung Der Theorie Quadratischer Formen von Unendlichvielen Veränderlichen.”</span> <em>Journal Für Die Reine Und Angewandte Mathematik</em> 1909 (136): 210–71.
+</div>
+<div id="ref-sato_statistical_2021" class="csl-entry" role="listitem">
+Sato, Takuto, and Hiroyuki Kusaka. 2021. <span>“Statistical <span>Intercomparison</span> of <span>Similarity</span> <span>Metrics</span> in <span>Sea</span> <span>Level</span> <span>Pressure</span> <span>Pattern</span> <span>Classification</span>.”</span> <em>Journal of the Meteorological Society of Japan</em> 99 (4): 993–1001. <a href="https://doi.org/10.2151/jmsj.2021-047">https://doi.org/10.2151/jmsj.2021-047</a>.
+</div>
+<div id="ref-teweles1954" class="csl-entry" role="listitem">
+Teweles, Sidney, and Hermann B. Wobus. 1954. <span>“Verification of Prognostic Charts.”</span> <em>Bulletin of the American Meteorological Society</em> 35 (10): 455–63. <a href="https://doi.org/10.1175/1520-0477-35.10.455">https://doi.org/10.1175/1520-0477-35.10.455</a>.
+</div>
+<div id="ref-wang2004" class="csl-entry" role="listitem">
+Wang, Zhou, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli. 2004. <span>“Image Quality Assessment: From Error Visibility to Structural Similarity.”</span> <em>IEEE Transactions on Image Processing</em> 13 (4): 600–612. <a href="https://doi.org/10.1109/TIP.2003.819861">https://doi.org/10.1109/TIP.2003.819861</a>.
+</div>
+</div></section></div></main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

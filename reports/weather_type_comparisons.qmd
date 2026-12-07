@@ -1,0 +1,58 @@
+---
+title: "Weather type differences to MasterSOM"
+author: "Tim Appelhans"
+format: 
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    code-fold: true
+    lightbox: true
+    embed-resources: false
+editor: source
+---
+
+# Master SOM type overview
+
+As a aide-memoire here are the mean sea-level pressure fields for our 12 SOM
+classes. The SOM grid was defined as 4 columns and 3 rows, hence the plots
+below correspond to the SOM grid layout.
+
+These fields were calculated by averaging all available layers for each class 
+over the complete time span from 1961 to 2100.
+
+Note that, for plotting purposes, these fields have been slightly smoothed using
+a focal mean filter with a 3x3 pixel window.
+
+For the following type comarisons, no smoothing has been applied!
+
+![](../figures/type_overviews/Master_SOM.png)
+
+# Comparisons of types for each individual model
+
+And here is the model by model and type by type breakdown of the differences 
+between GCMs and the Master SOM.
+
+The panels (from to right) are:
+
+* mean surface pressure field of the Master SOM
+* mean surface pressure field of the GCM
+* the difference between the two (GCM - MSOM)
+
+```{r comparisons, message=FALSE}
+#| results: asis
+#| 
+fls = list.files("../figures/type_comparisons", full.names = TRUE)
+
+for (fl in fls) {
+  
+  cat(
+    sprintf(
+      "## %s \n ![](%s){width=1200} \n\n"
+      , gsub("_comparison.png", "", basename(fl))
+      , fl
+    )
+  )
+
+}
+```

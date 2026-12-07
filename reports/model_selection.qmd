@@ -1,0 +1,375 @@
+---
+title: "Model selection"
+author: "Tim Appelhans"
+format: 
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    code-fold: true
+    lightbox: true
+    embed-resources: false
+editor: source
+bibliography: ../citations.bib
+---
+
+# Rationale
+
+In order to evaluate which models we want to select for further analysis
+and downscaling, we compare the individual model weather types to the types of 
+the master SOM. We do this in two ways:
+
+1. class frequency based statistics
+2. spatial statistics of the actual pressure fields
+
+In the following, Sections 1 and 2 outline these statistical approaches in more
+detail before we highlight final model selection in Section 3.
+
+# 1. Frequency analysis
+
+The aim of the frequency based statistics is to see how well individual models
+agree with the class distribution of the master SOM. For this, we calculate 3
+statistics:
+
+1. Hellinger distance [@hellinger1909]
+2. Jensen-Shannon Divergence
+3. Overlap
+
+The following sections will describe these in more detail and highlight some
+findings.
+
+## 1.1 Hellinger Distance
+
+The Hellinger Distance, see e.g.
+[Wikipedia](https://en.wikipedia.org/wiki/Hellinger_distance) or
+[here](https://distancia.readthedocs.io/en/latest/Hellinger.html) for a quick
+introduction, is used to determine the dissimilarity between the class frequencies
+of each model and the overall frequency distribution of the master SOM.
+
+The (R) code used is 
+
+```{r hellinger}
+#| eval: false
+#| code-fold: false
+hd = sqrt(sum((sqrt(p) - sqrt(q))^2) / 2)
+```
+
+where `p` and `q` denote the relative frequencies of the master SOM and the
+selected model, respectively.
+
+It ranges from 0 to 1, with 0 denoting complete similarity and 1 indicating that 
+the distributions are completely disjoint.
+
+## 1.2 Jensen-Shannon Divergence
+
+Jensen-Shannon Divergence is also a measure of dissimilarity between two
+probability distributions. Like the Hellinger Distance it is bounded by 0 and 1
+with 0 denoting complete similarity.
+
+See [Wikipedia](https://en.wikipedia.org/wiki/Jensen%E2%80%93Shannon_divergence)
+for details.
+
+The (R) code used is
+
+```{r jensen-shannon}
+#| eval: false
+#| code-fold: false
+kl = function(a, b) sum(ifelse(a > 0, a * log2(a / b), 0))
+m = (p + q) / 2
+jsd = (kl(p, m) + kl(q, m)) / 2
+```
+
+where `p` and `q`, again, denote the relative frequencies of the master SOM and 
+the selected model, respectively.
+
+## 1.3 Overlap
+
+The final measure we use is overlap, the percentage of cases classified
+identically. Hence, 1 denotes complete similarity.
+
+The (R) code used is
+
+```{r overlap}
+#| eval: false
+#| code-fold: false
+overlap = sum(pmin(p, q))
+```
+
+`p` and `q`, see above.
+
+## 1.4 Tables frequency analysis
+
+We calculate the above statistics for 2 scenarios (for now).
+
+1. the overall time period from 1961 - 2100 (using the master SOM as reference)
+2. the historic time period from 1961 - 2014 (using ERA5 as reference)
+
+
+
+### 1.4.1 Overall scenario (1961 - 2100)
+
+```{r frequency-results-overall}
+#| label: tbl-frq-stats-overall
+#| tbl-cap: Frequency statistics for overall scenario (ordered by `Hellinger Distance`)
+freq_all = read.csv(
+  "../data/type_frequencies/all/frequency_stats_all.csv"
+) |>
+  dplyr::arrange(hellinger)
+
+knitr::kable(freq_all)
+```
+
+### 1.4.2 Historic scenario (1961 - 2014)
+
+```{r frequency-results-historic}
+#| label: tbl-frq-stats-historic
+#| tbl-cap: Frequency statistics for historic scenario (ordered by `Hellinger Distance`)
+freq_hist = read.csv(
+  "../data/type_frequencies/historic/frequency_stats_historic.csv"
+) |>
+  dplyr::arrange(hellinger)
+
+knitr::kable(freq_hist)
+```
+
+## 1.5 Plots frequency analysis
+
+To get a better understanding of the type frequencies for our models, we provide
+some plots for the overall scenario comparing the master SOM class distributions
+(light grey bars) with the individual model class distributions (red bars). 
+The relevant statistics are shown at the top-left of each plot.
+
+**NOTE:** These are ordered to match the ordering of @tbl-frq-stats-overall, i.e.
+by Hellinger Distance. Also, bars extending beyond a frequency of 0.2 are to be
+interpreted as > 0.2, as the y-axis is cut here for visual friendliness.
+
+```{r frequency-comparison-plots, message=FALSE}
+#| results: asis
+#| 
+fls = list.files("../figures/type_frequencies", full.names = TRUE)
+all_idx = grep("_all_", fls)
+fls = fls[all_idx]
+mods = gsub("_all_type_frequencies.png", "", basename(fls))
+
+ord_id = match(freq_all$target, mods)
+fls = fls[ord_id]
+
+for (fl in fls) {
+  
+  cat(
+    sprintf(
+      "#### %s \n ![](%s){width=800} \n\n"
+      , gsub("_all_type_frequencies.png", "", basename(fl))
+      , fl
+    )
+  )
+
+}
+```
+
+# 2. Spatial analysis
+
+The spatial statistics of the actual pressure fields are calculated to see how 
+well individual models agree with the master SOM in terms of the pressure fields.
+Here, we calculate two statistics (deemed best in [@sato_statistical_2021]):
+
+1. Structural Similarity Index Measure (SSIM) [@wang2004]
+3. S1 Score [@teweles1954]
+
+The following sections will describe these in more detail and highlight some
+findings.
+
+## 2.1 SSIM 
+
+Taken from [@sato_statistical_2021, p.996](https://link.springer.com/article/10.2151/jmsj.2021-047):
+
+> SSIM was originally proposed by Wang et al. (2004), and it uses brightness difference l (A, B), contrast difference c (A, B), and structure difference s (A, B). These values are determined for a partial area of the image. The similarity of the entire image is obtained by averaging the results for the entire evaluation area. It has a value of −1 ≤ SSIM ≤ 1; the closer it is to 1, the higher the similarity.
+
+We calculate it on a 5x5 pixel window using [`SSIMmap::ssim_raster()`](https://cran.r-universe.dev/SSIMmap/doc/manual.html#ssim_raster) for each
+weather type of each model using the master SOM types as reference maps.
+
+## 2.2 S1 Score
+
+S1 Score quantifies the similarity between two geopotential height or pressure 
+maps by comparing their spatial gradients.  
+From [@sato_statistical_2021, p.996](https://link.springer.com/article/10.2151/jmsj.2021-047):
+
+> S1 was originally proposed by Teweles and Wobus (1954), and it is often used to verify the predicted value of SLP or the geopotential height of numerical model outputs. This is because it considers the horizontal gradients (Eq. 4). S1 takes a value of 0 and more; the smaller the value, the greater the similarity between the two states.
+
+The calculation was done using [`SpatialVx::S1()`. ](https://ericgillelandcsu.r-universe.dev/SpatialVx/doc/manual.html#S1)
+
+## 2.3 Table spatial analysis
+
+The results of these calculations for each weather type are then averaged to get 
+the overall model performance. The results are given in the table below:
+
+```{r spatial-results-overall}
+#| label: tbl-spat-stats-overall
+#| tbl-cap: Spatial statistics for overall scenario (ordered by `s1_mean`)
+spat_all = read.csv(
+  "../data/type_spatial_stats/all/spatial_stats_all.csv"
+) |> 
+  dplyr::group_by(target) |> 
+  dplyr::summarise(
+    "ssim_mean" = mean(ssim)
+    , "ssim_sd" = sd(ssim)
+    , "s1_mean" = mean(s1)
+    , "s1_sd" = sd(s1)
+  ) |>
+  dplyr::arrange(s1_mean)
+
+knitr::kable(spat_all)
+```
+
+# 3. Final model selection
+
+In order to combine the two approaches (frequency and spatial similarity), we 
+simply take the best 50% of each and select the intersection, i.e. those models
+that perform "well" in both measures.
+
+### 3.1 Individual model selection
+
+Here is an overview of the top performing models for each statistic 
+(sorted alphabetically):
+
+::: {.panel-tabset}
+
+## Hellinger Distance
+
+```{r best-hellinger}
+freq_sort_hellinger = freq_all |> dplyr::arrange(hellinger)
+hellinger_top50 = freq_sort_hellinger[["target"]][1:(nrow(freq_sort_hellinger) / 2)]
+
+sort(hellinger_top50)
+```
+
+## Jensen-Shannon Divergence
+
+```{r best-jsd}
+freq_sort_jsd = freq_all |> dplyr::arrange(jsd)
+jsd_top50 = freq_sort_jsd[["target"]][1:(nrow(freq_sort_jsd) / 2)]
+
+sort(jsd_top50)
+```
+
+## Overlap
+
+```{r best-overlap}
+freq_sort_overlap = freq_all |> dplyr::arrange(dplyr::desc(overlap))
+overlap_top50 = freq_sort_overlap[["target"]][1:(nrow(freq_sort_overlap) / 2)]
+
+sort(overlap_top50)
+```
+
+## SSIM
+
+```{r best-ssim}
+spat_sort_ssim = spat_all |> dplyr::arrange(dplyr::desc(ssim_mean))
+ssim_top50 = spat_sort_ssim[["target"]][1:(nrow(spat_sort_ssim) / 2)]
+
+sort(ssim_top50)
+```
+
+## S1 Score
+
+```{r best-S1}
+spat_sort_s1 = spat_all |> dplyr::arrange(s1_mean)
+s1_top50 = spat_sort_s1[["target"]][1:(nrow(spat_sort_s1) / 2)]
+
+sort(s1_top50)
+```
+
+:::
+
+### 3.2 Overall model selection
+
+Finally, the overall intersection of all those top models is:
+
+::: {.panel-tabset}
+
+## Final set of models
+
+```{r top-models}
+top50 = Reduce(
+  intersect
+  , list(
+    hellinger_top50
+    , jsd_top50
+    , overlap_top50
+    , ssim_top50
+    , s1_top50
+  )
+)
+
+sort(top50)
+```
+
+:::
+
+::: {.callout-important}
+
+We calculate the intersection set between models selected by all calculated
+statistics, i.e.
+
+* Hellinger Distance
+* Jensen-Shannon Divergence
+* Overlap
+* SSIM
+* S1 Score
+
+We can do this also only for selected statistics in any combination...
+
+**This is one of the choices we need to make that is rather arbitrary in nature!**
+
+:::
+
+## 3.3 Final model overview
+
+This then specifies the models selected by our approach. The final 
+table of these models looks as follows:
+
+```{r final-table}
+#| label: tbl-mod-select
+#| tbl-cap: Final selected models (ordered by `s1_mean`)
+freq_tab_top50 = freq_all[freq_all$target %in% top50, ]
+spat_tab_top50 = spat_all[spat_all$target %in% top50, ]
+
+final_top50 = merge(freq_tab_top50, spat_tab_top50, by = "target")
+final_top50 = data.frame(
+  lapply(
+    final_top50
+    , \(x) {
+      if (is.numeric(x)) {
+        round(x, 3)
+      } else {
+        x
+      }
+    }
+  )
+) |>
+  dplyr::arrange(s1_mean)
+
+knitr::kable(final_top50)
+```
+
+And here are the corresponding type frequencies for the final model set
+
+```{r final-plots}
+#| results: asis
+#| 
+
+for (top in top50) {
+  
+  idx = grep(top, fls)
+  fl = fls[idx]
+  
+  cat(
+    sprintf(
+      "#### %s \n ![](%s){width=800} \n\n"
+      , gsub("_all_type_frequencies.png", "", basename(fl))
+      , fl
+    )
+  )
+
+}
+```
