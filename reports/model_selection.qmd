@@ -104,8 +104,6 @@ We calculate the above statistics for 2 scenarios (for now).
 1. the overall time period from 1961 - 2100 (using the master SOM as reference)
 2. the historic time period from 1961 - 2014 (using ERA5 as reference)
 
-
-
 ### 1.4.1 Overall scenario (1961 - 2100)
 
 ```{r frequency-results-overall}
@@ -198,7 +196,7 @@ From [@sato_statistical_2021, p.996](https://link.springer.com/article/10.2151/j
 
 The calculation was done using [`SpatialVx::S1()`. ](https://ericgillelandcsu.r-universe.dev/SpatialVx/doc/manual.html#S1)
 
-## 2.3 Table spatial analysis
+## 2.3 Table spatial analysis - MSOM
 
 The results of these calculations for each weather type are then averaged to get 
 the overall model performance. The results are given in the table below:
@@ -211,7 +209,8 @@ spat_all = read.csv(
 ) |> 
   dplyr::group_by(target) |> 
   dplyr::summarise(
-    "ssim_mean" = mean(ssim)
+    "master" = dplyr::first(master)
+    , "ssim_mean" = mean(ssim)
     , "ssim_sd" = sd(ssim)
     , "s1_mean" = mean(s1)
     , "s1_sd" = sd(s1)
@@ -220,6 +219,44 @@ spat_all = read.csv(
 
 knitr::kable(spat_all)
 ```
+
+## 2.4 Table spatial analysis - ERA5
+
+Same as in section 2.3, but using ERA5 as our master SOM.
+
+```{r spatial-results-historic}
+#| label: tbl-spat-stats-historic
+#| tbl-cap: Spatial statistics for historic scenario (ordered by `s1_mean`)
+spat_historic = read.csv(
+  "../data/type_spatial_stats/historic/spatial_stats_historic.csv"
+) |> 
+  dplyr::group_by(target) |> 
+  dplyr::summarise(
+    "master" = dplyr::first(master)
+    , "ssim_mean" = mean(ssim)
+    , "ssim_sd" = sd(ssim)
+    , "s1_mean" = mean(s1)
+    , "s1_sd" = sd(s1)
+  ) |>
+  dplyr::arrange(s1_mean)
+
+knitr::kable(spat_historic)
+```
+
+
+::: {.callout-important}
+
+Looking at the ERA5 spatial stats table above, we see that pretty much all `mean S1 scores` (as well as `mean SSIM` values) are worse than the ones calculated for
+the case when we use the master SOM as reference (apart from the last 4 in 
+@tbl-spat-stats-overall). 
+
+*In a nutshell, ERA5 agrees better with the master SOM than pretty much all GCMs
+agree with ERA5 (apart form ERA5, obviuosly)...*
+
+**Can we use this somehow as an argument for focusing on the overall stats,
+using our master SOM as reference?**
+
+:::
 
 # 3. Final model selection
 

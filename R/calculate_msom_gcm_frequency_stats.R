@@ -157,8 +157,8 @@ calculateSOMCorrelation = function(
       }
       
       out_table = data.frame(
-        master = master
-        , target = gcm
+        target = gcm
+        , master = master
         # , correlation = crltn
         # , chisq = csq_stat
         # , chisqp = csq_pval
@@ -219,7 +219,7 @@ write.csv(
 idx = grep("ERA5", fls)
 
 era = read.csv(fls[idx])
-era = era[era$date <= "2014-08-30", ]
+# era = era[era$date <= "2014-08-30", ]
 
 master_som_classes = era$wtype
 master_freq = as.data.frame(table(master_som_classes))
