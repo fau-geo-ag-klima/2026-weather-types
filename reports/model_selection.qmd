@@ -222,7 +222,7 @@ knitr::kable(spat_all)
 
 ## 2.4 Table spatial analysis - ERA5
 
-Same as in section 2.3, but using ERA5 as our master SOM.
+Same as in section 2.3, but using ERA5 as our reference.
 
 ```{r spatial-results-historic}
 #| label: tbl-spat-stats-historic
