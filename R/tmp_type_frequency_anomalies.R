@@ -52,16 +52,64 @@ tab[, decade := (as.integer(format(date, "%Y")) - 1) %/% 10 * 10]
 tab[, dec_mean := mean(wmean), by = c("model", "decade")]
 tab[, anom := wmean - dec_mean]
 
-## FIXME: calculate proper cut breaks!!!
-tab[, anom_cat := cut(anom, c(-15, -10, -5, 0, 5, 10, 15)), by = "model"]
+## EACH MODEL ===============
+lapply(
+  split(tab, by = "model")
+  , \(mod_tab) {
+    mod_tab[, anom_cat := cut(anom, quantile(anom))]
+    jnk = xtabs(~ anom_cat + wtype, data = mod_tab)
+    vcd::assoc(jnk, shade = TRUE, main = unique(mod_tab$model))
+  }
+)
+
+## ALL MODELS ===============
+
+## we calculate quantiles over all models, so that we get a consistent agreement
+## on the most relevant weather type.
+tab[, anom_cat := cut(anom, quantile(anom))]
 
 jnk = xtabs(~ anom_cat + wtype, data = tab)
 jnk = xtabs(~ anom_cat + wtype, data = tab)
-assoc(jnk, shade = TRUE)
+vcd::assoc(jnk, shade = TRUE)
 
-ggplot(
-  data = tab
-  , mapping = aes(x = as.factor(wtype), y = anom, fill = model)
-) +
-  geom_boxplot() +
-  facet_wrap(~decade)
+
+freq_tab = tab[, .N, by = c("wtype", "model", "decade")]
+
+n_dec <- n_distinct(freq_tab$decade)   # 14
+bw    <- 0.9 / n_dec    
+
+freq_tab2 <- freq_tab |>
+  mutate(
+    wtype_f = factor(wtype),
+    dec_i   = dense_rank(decade),      # 1..14
+    xpos    = as.numeric(wtype_f) + (dec_i - (n_dec + 1) / 2) * bw
+  )
+
+ggplot(freq_tab2, aes(x = xpos, y = N)) +
+  geom_col(aes(fill = decade), width = bw) +
+  geom_smooth(
+    aes(group = wtype_f),
+    method = "lm", se = FALSE,
+    colour = "red", linewidth = 0.7
+  ) +
+  scale_x_continuous(
+    breaks = seq_along(levels(freq_tab2$wtype_f)),
+    labels = levels(freq_tab2$wtype_f)
+  ) +
+  scale_fill_continuous(palette = "Mako") +
+  facet_wrap(~model) +
+  labs(x = "wtype")
+# 
+# ggplot(
+#   data = freq_tab
+#   , mapping = aes(
+#     x = as.factor(wtype)
+#     , y = N
+#     , fill = decade
+#     , group = decade
+#   )
+# ) +
+#   geom_col(position = "dodge") +
+#   geom_smooth(mapping = aes(x = decade, y = N, group = decade)) +
+#   facet_wrap(~model) +
+#   scale_fill_continuous(palette = "Mako")

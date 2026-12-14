@@ -55,7 +55,18 @@ src/*.so
 src/*.dll
 
 # data
-data
+data/dates
+data/dwd
+data/era5
+data/mean_type_psl_fields
+data/psl
+data/som
+data/som_mats
+data/south_germany
+data/test.parquet
+data/type_frequencies
+data/type_spatial_stats
+data/virtual
 
 # other
 R-Skripte-SW

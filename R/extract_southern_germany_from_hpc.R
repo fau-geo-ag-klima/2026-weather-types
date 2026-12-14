@@ -41,7 +41,7 @@ lscommand = sprintf(
 models <- ssh::ssh_exec_internal(sessn, lscommand)
 dirs = strsplit(rawToChar(models$stdout), "\\n")[[1]]
 
-variable = "tasmax"
+variable = "tasmin"
 subdirs = c("historical", "ssp245")
 
 dirs_titan = sprintf(
@@ -118,9 +118,13 @@ for (gcm in selected_models) {
   
   out_tif = sprintf(
     "data/south_germany/%s/%s_clip.tif"
-    , varable
+    , variable
     , gcm
   )
+  
+  if (!exists(dirname(out_tif))) {
+    dir.create(dirname(out_tif), showWarnings = FALSE)
+  }
   
   clip_cmd = sprintf(
     "gdal raster clip --bbox=%s %s %s --overwrite"
