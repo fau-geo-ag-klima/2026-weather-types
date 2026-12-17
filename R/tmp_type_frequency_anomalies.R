@@ -1,6 +1,7 @@
 library(terra)
 library(data.table)
 library(ggplot2)
+library(dplyr)
 
 selected_models = c(
   "ACCESS-CM2"
@@ -74,6 +75,7 @@ vcd::assoc(jnk, shade = TRUE)
 
 
 freq_tab = tab[, .N, by = c("wtype", "model", "decade")]
+freq_tab[, f := N / sum(N), by = c("model", "decade")]
 
 n_dec <- n_distinct(freq_tab$decade)   # 14
 bw    <- 0.9 / n_dec    
@@ -85,7 +87,7 @@ freq_tab2 <- freq_tab |>
     xpos    = as.numeric(wtype_f) + (dec_i - (n_dec + 1) / 2) * bw
   )
 
-ggplot(freq_tab2, aes(x = xpos, y = N)) +
+ggplot(freq_tab2, aes(x = xpos, y = f)) +
   geom_col(aes(fill = decade), width = bw) +
   geom_smooth(
     aes(group = wtype_f),
@@ -96,10 +98,11 @@ ggplot(freq_tab2, aes(x = xpos, y = N)) +
     breaks = seq_along(levels(freq_tab2$wtype_f)),
     labels = levels(freq_tab2$wtype_f)
   ) +
-  scale_fill_continuous(palette = "Mako") +
-  facet_wrap(~model) +
-  labs(x = "wtype")
-# 
+  scale_fill_continuous(palette = "Mako", transform = "reverse") +
+  # facet_wrap(~model) +
+  labs(x = "wtype") +
+  theme_minimal()
+  # 
 # ggplot(
 #   data = freq_tab
 #   , mapping = aes(
