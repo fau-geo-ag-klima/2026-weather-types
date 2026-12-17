@@ -1,0 +1,76 @@
+---
+title: "Composite Mean Fields"
+author: "Manuel Saigger"
+format: 
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    code-fold: true
+    lightbox: true
+    embed-resources: false
+editor: source
+---
+
+# Composite mean fields
+
+The following plots show the composite mean fields for selected variables from the pre-selected GCMs (HadGEM3-GC31-LL, CanESM5, UKESM1-0-LL, ACCESS-CM2) in the weather types. Fields are shown averaged over the full time span (1961-2100) and for the ERA5 time span (1961-2026). Anomaly fields are with the baseline of 1961-2000.
+
+More stuff to come..
+
+## 2m Air Temperature
+
+### Anomaly full time span
+
+![](../figures/composite_mean_fields/plot_composite_allmodels_fulltime_tas_anomalybase19612000.png)
+
+
+### Anomaly ERA5 time span 
+
+![](../figures/composite_mean_fields/plot_composite_allmodels_fulltimeera_tas_anomalybase19612000.png)
+
+
+
+## MSL Pressure
+
+### full time span
+
+![](../figures/composite_mean_fields/plot_composite_allmodels_fulltime_psl_full.png)
+
+
+### ERA5 time span 
+
+![](../figures/composite_mean_fields/plot_composite_allmodels_fulltimeera_psl_full.png)
+
+
+## 500 hPa Geopotential
+
+### full time span
+
+![](../figures/composite_mean_fields/plot_composite_allmodels_fulltime_zg_full.png)
+
+
+### ERA5 time span 
+
+![](../figures/composite_mean_fields/plot_composite_allmodels_fulltimeera_zg_full.png)
+
+
+
+## Precipitation
+
+### Anomaly full time span
+
+![](../figures/composite_mean_fields/plot_composite_allmodels_fulltime_pr_anomalybase19612000.png)
+
+
+### ERA5 time span 
+
+![](../figures/composite_mean_fields/plot_composite_allmodels_fulltimeera_pr_anomalybase19612000.png)
+
+
+
+
+
+
+
+
