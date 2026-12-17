@@ -15,4 +15,8 @@ Code and other bits for our SOM paper
 
 [Model selection](reports/model_selection.html)
 
+## 4. Composite mean fields
+
+[Composite mean fields](reports/composite_mean_fields.html)
+
 ### more to come...
