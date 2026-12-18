@@ -26,7 +26,7 @@ HadGEM3-GC31-LL
 ![](../figures/trends_report/plot_trend_HadGEM3_tas_trend.png)
 
 CanESM5
-![](../figures/trends/plot_trend_CanESM3_tas_trend.png)
+![](../figures/trends_report/plot_trend_CanESM3_tas_trend.png)
 
 UKESM1-0-LL
 ![](../figures/trends_report/plot_trend_UKESM1_tas_trend.png)
