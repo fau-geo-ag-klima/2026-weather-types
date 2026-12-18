@@ -1,0 +1,53 @@
+---
+title: "Composite Mean Fields"
+author: "Manuel Saigger"
+format: 
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    code-fold: true
+    lightbox: true
+    embed-resources: false
+editor: source
+---
+
+# Anomaly Trends
+
+The following plots show the temporal evolution of temperature and precipitation anomalies. Anomalies are averaged for each weather type over the South Germany subdomain (47° < lat < 51°, 7° < lon < 13°) and averaged over each year to calculate the trend. 
+
+## Temperature Anomaly trend all GCMs
+
+![](../figures/trends/plot_trend_allmodels_tas_trend.png)
+
+## Temperature Anomaly trends individual GCMs
+
+HadGEM3-GC31-LL
+![](../figures/trends/plot_trend_HadGEM3_tas_trend.png)
+
+CanESM5
+![](../figures/trends/plot_trend_CanESM3_tas_trend.png)
+
+UKESM1-0-LL
+![](../figures/trends/plot_trend_UKESM1_tas_trend.png)
+
+ACCESS-CM2
+![](../figures/trends/plot_trend_ACCESS_tas_trend.png)
+
+
+## Precipitation Anomaly trend all GCMs
+![](../figures/trends/plot_trend_allmodels_pr_trend.png)
+
+## Precipitation Anomaly trends individual GCMs
+
+HadGEM3-GC31-LL
+![](../figures/trends/plot_trend_HadGEM3_pr_trend.png)
+
+CanESM5
+![](../figures/trends/plot_trend_CanESM3_pr_trend.png)
+
+UKESM1-0-LL
+![](../figures/trends/plot_trend_UKESM1_pr_trend.png)
+
+ACCESS-CM2  
+![](../figures/trends/plot_trend_ACCESS_pr_trend.png)
