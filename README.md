@@ -19,4 +19,8 @@ Code and other bits for our SOM paper
 
 [Composite mean fields](reports/composite_mean_fields.html)
 
+## 5. Anomaly trends
+
+[Anomaly trends](reports/report_trends.html)
+
 ### more to come...
