@@ -23,4 +23,8 @@ Code and other bits for our SOM paper
 
 [Anomaly trends](reports/report_trends.html)
 
+## 6. First look at Summer 2026
+
+[Summer 2026](reports/report_summer26.html)
+
 ### more to come...
