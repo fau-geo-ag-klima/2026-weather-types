@@ -21,9 +21,13 @@ The following plots show a first look at the characteristics of the summer of 20
 ![](../figures/summer_26/T_anomaly_2026_base19612000.png)
 
 
-## Precipittion anomaly (ERA5 with baseline 1961-2000)
+## Precipitation anomaly (ERA5 with baseline 1961-2000)
 
 ![](../figures/summer_26/Prec_anomaly_2026_base19612000.png)
+
+## Relative Precipitation anomaly (ERA with baseline 1961-2000)
+
+![](../figures/summer_26/Prec_rel_anomaly_2026_base19612000.png)
 
 ## Number of hot days
 
@@ -34,6 +38,6 @@ Number of hot days (days with Tmax/Tmin exceeding threshold at at least one grid
 
 ## Weather Type distribution
 
-Frequency distribution of weather types in the baseline climate, for the full summer of 2026 and only on days exceeding 30°C at at least one grid point in South Germany domain.
+Frequency distribution of weather types in the baseline climate, for the full summer of 2026 and only on days exceeding 30°C at at least one grid point in South Germany domain. Slightly strange that WT 6 is mostly responsible for hot days, given that this is a rather cold WT.. have to check if somewhere something went wrong.
 
 ![](../figures/summer_26/wtypes_2026.png)
