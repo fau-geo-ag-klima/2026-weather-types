@@ -1,0 +1,39 @@
+---
+title: "Quick look 2026"
+author: "Manuel Saigger"
+format: 
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    code-fold: true
+    lightbox: true
+    embed-resources: false
+editor: source
+---
+
+# A first look at the summer of 2026
+
+The following plots show a first look at the characteristics of the summer of 2026
+
+## Temperature anomaly (ERA5 with baseline 1961-2000)
+
+![](../figures/summer_26/T_anomaly_2026_base19612000.png)
+
+
+## Precipittion anomaly (ERA5 with baseline 1961-2000)
+
+![](../figures/summer_26/Prec_anomaly_2026_base19612000.png)
+
+## Number of hot days
+
+Number of hot days (days with Tmax/Tmin exceeding threshold at at least one gridpoint in South Germany domain): baseline climate 1961-2000 (boxplot), 2026 (black X)
+
+![](../figures/summer_26/hotdays_era19612000_2026.png)
+
+
+## Weather Type distribution
+
+Frequency distribution of weather types in the baseline climate, for the full summer of 2026 and only on days exceeding 30°C at at least one grid point in South Germany domain.
+
+![](../figures/summer_26/wtypes_2026.png)
