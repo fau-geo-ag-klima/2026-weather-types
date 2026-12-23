@@ -15,6 +15,7 @@ editor: source
 # Anomaly Trends
 
 The following plots show the temporal evolution of temperature and precipitation anomalies. Anomalies are averaged for each weather type over the South Germany subdomain (47° < lat < 51°, 7° < lon < 13°) and averaged over each year to calculate the trend. 
+Interesting note: WT 7 (the one with the most dominant increase in frequency) also is the one with the strongest increase in temperature and the strongest decrease in precipitation (but with scatter between models).
 
 ## Temperature Anomaly trend all GCMs
 
