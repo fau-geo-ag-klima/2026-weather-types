@@ -64,6 +64,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#relative-precipitation-anomaly-era-with-baseline-1961-2000" id="toc-relative-precipitation-anomaly-era-with-baseline-1961-2000" class="nav-link" data-scroll-target="#relative-precipitation-anomaly-era-with-baseline-1961-2000">Relative Precipitation anomaly (ERA with baseline 1961-2000)</a></li>
   <li><a href="#number-of-hot-days" id="toc-number-of-hot-days" class="nav-link" data-scroll-target="#number-of-hot-days">Number of hot days</a></li>
   <li><a href="#weather-type-distribution" id="toc-weather-type-distribution" class="nav-link" data-scroll-target="#weather-type-distribution">Weather Type distribution</a></li>
+  <li><a href="#das-problem" id="toc-das-problem" class="nav-link" data-scroll-target="#das-problem">Das Problem</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -121,6 +122,10 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="weather-type-distribution">Weather Type distribution</h2>
 <p>Frequency distribution of weather types in the baseline climate, for the full summer of 2026 and only on days exceeding 30°C at at least one grid point in South Germany domain. Slightly strange that WT 6 is mostly responsible for hot days, given that this is a rather cold WT.. have to check if somewhere something went wrong.</p>
 <p><a href="../figures/summer_26/wtypes_2026.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5"><img src="../figures/summer_26/wtypes_2026.png" class="img-fluid"></a></p>
+</section>
+<section id="das-problem" class="level2">
+<h2 class="anchored" data-anchor-id="das-problem">Das Problem</h2>
+<p>Meine Skripte stimmen.. WT 6 ist überrepräsentiert in 2026 und noch weiter überrepräsentiert an den heißen Tagen, obwohl in den Composit-mean Karten WT 6 eher kalt ist. Wenn wir uns die einzelnen Tage für 2026 anschauen (nur in ../figures/summer_26 abgelegt, nicht hier eingebunden aus Platzgründen), dann haben einige WTs (v.a. 1, 2, 3, 4, 6, 9) Tage, die im psl “richtig” klassifiziert aussehen, in der Z500 die Strömung aber nicht. Vor allem die weit ausgreifenden Drucksysteme werden in den Komposit-Karten teilweise nicht abgebildet (bzw. wird in den Komposit karten zu viel rausgemittelt), dementsprechend passen dann Anströmung, Vorticity etc. nicht zusammen. Zusätzlich passen dann in diesen Klassen auch die T-anomalien nicht zusammen. Für WTs 5, 8, 10, 11, 12 sehen die Tage tendentiell besser aus.</p>
 </section>
 </section>
 
